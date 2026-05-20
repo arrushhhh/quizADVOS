@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OS Exam Prep — Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0e14;
+    --surface: #13161f;
+    --surface2: #1a1e2b;
+    --border: #252a38;
+    --accent: #5b8fff;
+    --accent2: #ff6b6b;
+    --accent3: #4ecdc4;
+    --gold: #ffd166;
+    --text: #e8eaf0;
+    --text-muted: #6b7280;
+    --correct: #22c55e;
+    --wrong: #ef4444;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HERO */
+  #hero {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 60px 20px 40px;
+    background: linear-gradient(180deg, #0d1a3a 0%, var(--bg) 100%);
+  }
+
+  .hero-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: rgba(91,143,255,0.12);
+    border: 1px solid rgba(91,143,255,0.3);
+    padding: 5px 14px;
+    border-radius: 100px;
+    display: inline-block;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .hero-sub {
+    color: var(--text-muted);
+    font-size: 1rem;
+    font-weight: 300;
+    max-width: 500px;
+    margin: 0 auto 40px;
+    line-height: 1.6;
+  }
+
+  /* NAV TABS */
+  #nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(12,14,20,0.92);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    justify-content: center;
+  }
+
+  #nav::-webkit-scrollbar { display: none; }
+
+  .tab {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.78rem;
+    letter-spacing: 0.5px;
+    padding: 14px 20px;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    white-space: nowrap;
+    transition: color 0.2s;
+    position: relative;
+    text-transform: uppercase;
+  }
+
+  .tab::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform 0.2s;
+  }
+
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); }
+  .tab.active::after { transform: scaleX(1); }
+
+  /* SECTIONS */
+  .section {
+    display: none;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .section.active { display: block; }
+
+  .section-header {
+    margin-bottom: 32px;
+    border-left: 3px solid var(--accent);
+    padding-left: 16px;
+  }
+
+  .section-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .section-header p {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+  }
+
+  /* QUIZ CARD */
+  .quiz-wrap { display: flex; flex-direction: column; gap: 28px; }
+
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    transition: border-color 0.2s;
+    animation: fadeUp 0.3s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-number {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  .q-text {
+    font-size: 0.975rem;
+    line-height: 1.65;
+    font-weight: 400;
+    margin-bottom: 18px;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 8px; }
+
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.18s;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    background: var(--surface2);
+    user-select: none;
+  }
+
+  .opt:hover:not(.locked) {
+    border-color: var(--accent);
+    background: rgba(91,143,255,0.07);
+  }
+
+  .opt.selected:not(.revealed) {
+    border-color: var(--accent);
+    background: rgba(91,143,255,0.12);
+  }
+
+  .opt.correct { border-color: var(--correct); background: rgba(34,197,94,0.12); color: #86efac; }
+  .opt.wrong   { border-color: var(--wrong);   background: rgba(239,68,68,0.12);  color: #fca5a5; }
+
+  .opt-letter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: background 0.18s;
+  }
+
+  .opt.correct .opt-letter { background: var(--correct); color: #052e16; }
+  .opt.wrong   .opt-letter { background: var(--wrong);   color: #450a0a; }
+  .opt.selected:not(.revealed) .opt-letter { background: var(--accent); color: #0d1a3a; }
+
+  .explanation {
+    display: none;
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: rgba(91,143,255,0.07);
+    border: 1px solid rgba(91,143,255,0.2);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    color: #a5b4fc;
+    line-height: 1.6;
+  }
+
+  .explanation.show { display: block; }
+
+  /* CONTROLS */
+  .quiz-controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+
+  .btn {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.82rem;
+    letter-spacing: 0.5px;
+    padding: 10px 22px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.18s;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0a1628;
+  }
+
+  .btn-primary:hover { background: #7aa3ff; transform: translateY(-1px); }
+
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-danger {
+    background: rgba(239,68,68,0.15);
+    color: #fca5a5;
+    border: 1px solid rgba(239,68,68,0.3);
+  }
+
+  .btn-danger:hover { background: rgba(239,68,68,0.25); }
+
+  /* SCORE BOX */
+  .score-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .score-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--gold);
+  }
+
+  .progress-bar {
+    flex: 1;
+    min-width: 120px;
+    height: 6px;
+    background: var(--border);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    border-radius: 100px;
+    transition: width 0.5s ease;
+  }
+
+  /* STATS GRID */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .stat-card .val {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    display: block;
+  }
+
+  .stat-card .lbl {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .val.good { color: var(--correct); }
+  .val.bad  { color: var(--wrong); }
+  .val.neutral { color: var(--accent); }
+
+  /* LECTURE GRID on home */
+  .lecture-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    max-width: 900px;
+    margin: 0 auto 40px;
+    padding: 0 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .lecture-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .lecture-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    transform: scaleX(0);
+    transition: transform 0.2s;
+    transform-origin: left;
+  }
+
+  .lecture-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .lecture-card:hover::before { transform: scaleX(1); }
+
+  .lc-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .lc-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 6px;
+  }
+
+  .lc-sub {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .lc-count {
+    display: inline-block;
+    margin-top: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    background: rgba(91,143,255,0.12);
+    color: var(--accent);
+    padding: 3px 10px;
+    border-radius: 100px;
+  }
+
+  .all-badge {
+    background: rgba(255,209,102,0.15);
+    color: var(--gold);
+  }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 2rem; }
+    .tab { padding: 12px 14px; font-size: 0.72rem; }
+    .q-card { padding: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="hero">
+  <div class="hero-tag">Operating Systems · Exam Prep</div>
+  <h1>Master OS <span>Concepts</span></h1>
+  <p class="hero-sub">Comprehensive quiz covering Lectures 6–10. Test your knowledge, review explanations, and ace that exam.</p>
+</div>
+
+<div class="lecture-grid">
+  <div class="lecture-card" onclick="showTab('l6')">
+    <div class="lc-num">LECTURE 06</div>
+    <div class="lc-title">Main Memory</div>
+    <div class="lc-sub">Paging, segmentation, TLB, MMU, swapping, fragmentation</div>
+    <span class="lc-count">25 questions</span>
+  </div>
+  <div class="lecture-card" onclick="showTab('l7')">
+    <div class="lc-num">LECTURE 07</div>
+    <div class="lc-title">File-System Interface</div>
+    <div class="lc-sub">Files, directories, access methods, protection, sharing</div>
+    <span class="lc-count">25 questions</span>
+  </div>
+  <div class="lecture-card" onclick="showTab('l8')">
+    <div class="lc-num">LECTURE 08</div>
+    <div class="lc-title">File System Internals</div>
+    <div class="lc-sub">VFS, NFS, mounting, partitions, consistency semantics</div>
+    <span class="lc-count">20 questions</span>
+  </div>
+  <div class="lecture-card" onclick="showTab('l9')">
+    <div class="lc-num">LECTURE 09</div>
+    <div class="lc-title">Security</div>
+    <div class="lc-sub">Encryption, authentication, threats, firewalls, attacks</div>
+    <span class="lc-count">25 questions</span>
+  </div>
+  <div class="lecture-card" onclick="showTab('l10')">
+    <div class="lc-num">LECTURE 10</div>
+    <div class="lc-title">Networks & Distributed Systems</div>
+    <div class="lc-sub">LAN/WAN, TCP/UDP, OSI, DFS, distributed design</div>
+    <span class="lc-count">25 questions</span>
+  </div>
+  <div class="lecture-card" onclick="showTab('all')" style="border-color: rgba(255,209,102,0.3);">
+    <div class="lc-num" style="color:var(--gold)">ALL LECTURES</div>
+    <div class="lc-title">Full Exam Simulation</div>
+    <div class="lc-sub">Combined exam covering all 5 lectures — randomized order</div>
+    <span class="lc-count all-badge">50 questions</span>
+  </div>
+</div>
+
+<div id="nav">
+  <button class="tab active" onclick="showTab('l6')" id="tab-l6">Lecture 6</button>
+  <button class="tab" onclick="showTab('l7')" id="tab-l7">Lecture 7</button>
+  <button class="tab" onclick="showTab('l8')" id="tab-l8">Lecture 8</button>
+  <button class="tab" onclick="showTab('l9')" id="tab-l9">Lecture 9</button>
+  <button class="tab" onclick="showTab('l10')" id="tab-l10">Lecture 10</button>
+  <button class="tab" onclick="showTab('all')" id="tab-all" style="color:var(--gold)">Full Exam</button>
+</div>
+
+<!-- SECTION L6 -->
+<div class="section active" id="section-l6">
+  <div class="section-header">
+    <h2>Lecture 6 — Main Memory</h2>
+    <p>Memory management, paging, segmentation, TLB, swapping, and Intel/ARM architectures</p>
+  </div>
+  <div id="controls-l6" class="quiz-controls"></div>
+  <div id="score-l6"></div>
+  <div id="quiz-l6" class="quiz-wrap"></div>
+</div>
+
+<!-- SECTION L7 -->
+<div class="section" id="section-l7">
+  <div class="section-header">
+    <h2>Lecture 7 — File-System Interface</h2>
+    <p>File concepts, access methods, directory structures, file sharing, and protection</p>
+  </div>
+  <div id="controls-l7" class="quiz-controls"></div>
+  <div id="score-l7"></div>
+  <div id="quiz-l7" class="quiz-wrap"></div>
+</div>
+
+<!-- SECTION L8 -->
+<div class="section" id="section-l8">
+  <div class="section-header">
+    <h2>Lecture 8 — File System Internals</h2>
+    <p>VFS, NFS protocol, mounting, partitions, remote file systems, consistency semantics</p>
+  </div>
+  <div id="controls-l8" class="quiz-controls"></div>
+  <div id="score-l8"></div>
+  <div id="quiz-l8" class="quiz-wrap"></div>
+</div>
+
+<!-- SECTION L9 -->
+<div class="section" id="section-l9">
+  <div class="section-header">
+    <h2>Lecture 9 — Security</h2>
+    <p>Security threats, cryptography, encryption, authentication, firewalls, and defense strategies</p>
+  </div>
+  <div id="controls-l9" class="quiz-controls"></div>
+  <div id="score-l9"></div>
+  <div id="quiz-l9" class="quiz-wrap"></div>
+</div>
+
+<!-- SECTION L10 -->
+<div class="section" id="section-l10">
+  <div class="section-header">
+    <h2>Lecture 10 — Networks & Distributed Systems</h2>
+    <p>LAN/WAN, OSI model, TCP/IP, UDP, distributed file systems, fault tolerance</p>
+  </div>
+  <div id="controls-l10" class="quiz-controls"></div>
+  <div id="score-l10"></div>
+  <div id="quiz-l10" class="quiz-wrap"></div>
+</div>
+
+<!-- SECTION ALL -->
+<div class="section" id="section-all">
+  <div class="section-header">
+    <h2>Full Exam Simulation — All Lectures</h2>
+    <p>50 questions spanning all topics. Simulates real exam conditions. Good luck!</p>
+  </div>
+  <div id="controls-all" class="quiz-controls"></div>
+  <div id="score-all"></div>
+  <div id="quiz-all" class="quiz-wrap"></div>
+</div>
+
+<script>
+// ─── QUIZ DATA ───────────────────────────────────────────────────────────────
+
+const Q = {};
+
+Q.l6 = [
+  {q:"What are the only storage areas that the CPU can directly access?",
+   opts:["Hard disk and cache","Main memory and registers","Cache and SSD","Virtual memory and RAM"],
+   ans:0, exp:"The CPU can only directly access main memory and registers. All other data must first be loaded into these."},
+  {q:"What is the function of the Memory Management Unit (MMU)?",
+   opts:["It manages secondary storage","It maps logical (virtual) addresses to physical addresses at runtime","It compresses memory pages","It schedules processes into memory"],
+   ans:1, exp:"The MMU is hardware that translates logical/virtual addresses generated by the CPU into physical addresses in real memory at runtime."},
+  {q:"A base register holds 300 and a limit register holds 120. Which logical address is ILLEGAL?",
+   opts:["50","100","119","130"],
+   ans:3, exp:"A logical address of 130 exceeds the limit of 120, making it illegal. Valid addresses are 0 to 119 (less than the limit register value)."},
+  {q:"Address binding that occurs when the program is run and the process can be moved between memory segments is called:",
+   opts:["Compile-time binding","Load-time binding","Execution-time binding","Link-time binding"],
+   ans:2, exp:"Execution-time (runtime) binding delays the mapping of logical to physical addresses until the process is actually running, requiring hardware support."},
+  {q:"What is a logical (virtual) address?",
+   opts:["An address on the physical memory chip","An address generated by the CPU","An address used by the disk","An address in the page table"],
+   ans:1, exp:"A logical address is generated by the CPU and must be translated by the MMU to a physical address before accessing real memory."},
+  {q:"What is 'swapping' in memory management?",
+   opts:["Moving pages between TLB and page table","Temporarily moving a process out of memory to backing store, then back","Replacing page frames in physical memory","Dividing memory into equal fixed-size partitions"],
+   ans:1, exp:"Swapping moves an entire process to a backing store (fast disk) to free memory, then brings it back when needed — enabling the total memory used by processes to exceed physical RAM."},
+  {q:"In the context of swapping, what is 'roll out, roll in'?",
+   opts:["A technique for encrypting memory","A swapping variant used with priority-based scheduling","A method of disk defragmentation","The process of loading a program from disk initially"],
+   ans:1, exp:"Roll out/roll in is a swapping variant where a lower-priority process is swapped out so a higher-priority process can run — used in priority-based scheduling."},
+  {q:"Why is standard swapping generally not used in modern OS?",
+   opts:["It requires special hardware","Context switch time becomes too high due to large transfer times","It only works with contiguous allocation","It is patented"],
+   ans:1, exp:"Swapping large processes causes very high context switch times. For example, swapping a 100MB process at 50MB/sec takes 2 seconds just for swap-out, making it impractical."},
+  {q:"In contiguous memory allocation, what is a 'hole'?",
+   opts:["A bug in the OS kernel","A block of available (free) memory","An invalid page table entry","A memory address below the base register"],
+   ans:1, exp:"A hole is a block of available memory. As processes arrive and depart, holes of various sizes are scattered throughout memory."},
+  {q:"Which allocation strategy produces the smallest leftover hole?",
+   opts:["First-fit","Worst-fit","Best-fit","Random-fit"],
+   ans:2, exp:"Best-fit allocates the smallest hole that is big enough for the request, producing the smallest leftover hole. However, it requires searching the entire free list."},
+  {q:"External fragmentation means:",
+   opts:["Allocated memory is slightly larger than requested","Total free memory exists to satisfy a request but it is not contiguous","A page is only partially filled","The TLB has too many entries"],
+   ans:1, exp:"External fragmentation: there IS enough total free memory, but it is scattered in non-contiguous pieces. Contiguous allocation cannot use it even though the total is sufficient."},
+  {q:"Internal fragmentation means:",
+   opts:["Memory is available but not contiguous","Allocated memory is slightly larger than requested, leaving unused space inside the partition","The OS page table is too large","A process accesses an invalid segment"],
+   ans:1, exp:"Internal fragmentation occurs when the allocated partition is slightly larger than needed. The extra space inside the partition is wasted because it belongs to the process but is unused."},
+  {q:"In segmentation, a logical address consists of:",
+   opts:["A page number and page offset","A segment number and an offset","A frame number and byte offset","A physical address only"],
+   ans:1, exp:"A segmented logical address is a two-tuple: <segment-number, offset>. The segment table maps segment numbers to physical base addresses and lengths."},
+  {q:"What is paging?",
+   opts:["Dividing memory into variable-size segments","Dividing physical memory into fixed-size frames and logical memory into same-size pages","Mapping file blocks to disk sectors","Caching recently used addresses in the TLB"],
+   ans:1, exp:"Paging divides physical memory into fixed-size frames and logical memory into pages of the same size. It eliminates external fragmentation by allowing non-contiguous allocation."},
+  {q:"Given a logical address in a paging system, the page number is used as an index into the:",
+   opts:["TLB directly","Page table to find the frame number","Segment table","Base register"],
+   ans:1, exp:"The page number (p) indexes into the process's page table. The table entry contains the corresponding frame number in physical memory."},
+  {q:"What is a Translation Look-aside Buffer (TLB)?",
+   opts:["A hardware cache of the page table for fast address translation","A backup page table stored on disk","A special CPU register that holds the current page number","A buffer that stores recently accessed data"],
+   ans:0, exp:"The TLB is a small, fast hardware cache of recently used page-table entries. When a page number is found in the TLB (hit), the frame is retrieved directly, avoiding a memory access."},
+  {q:"A TLB hit means:",
+   opts:["The requested page is not in memory","The page number was found in the TLB and the frame can be obtained without accessing the page table in memory","The page table must be searched","A page fault has occurred"],
+   ans:1, exp:"A TLB hit means the page number was found in the TLB cache. The frame number is retrieved directly from the TLB, avoiding the slow main-memory page table access."},
+  {q:"What is the Effective Access Time (EAT) if hit ratio α=99%, TLB search ε=20ns, memory access=100ns?",
+   opts:["120ns","101ns","200ns","110ns"],
+   ans:1, exp:"EAT = α×(ε+memory) + (1-α)×(ε+2×memory) = 0.99×(120) + 0.01×(220) = 118.8+2.2 = 101ns (approximately)."},
+  {q:"What does the valid-invalid bit in a page table entry indicate?",
+   opts:["Whether the page is read-only or read-write","Whether the page is in the process's logical address space (valid) or not (invalid)","Whether the TLB has an entry for this page","Whether the page is shared with another process"],
+   ans:1, exp:"The valid-invalid bit indicates if the page is a legal part of the process's address space. An 'invalid' page access causes a trap to the kernel."},
+  {q:"Why can page tables become very large in 32-bit address spaces?",
+   opts:["Page tables store data, not just addresses","With a 4KB page size and 32-bit space, a page table has 1 million entries (4MB per process)","The TLB cannot cache large page tables","Only kernel processes need large page tables"],
+   ans:1, exp:"A 32-bit address space with 4KB pages (2^12) requires 2^20 = 1 million page table entries. At 4 bytes each, that's 4MB just for the page table of one process."},
+  {q:"Hierarchical paging solves the large page table problem by:",
+   opts:["Storing the entire page table in the TLB","Breaking the page table itself into pages (multi-level page table)","Using a hash function on the page number","Keeping only one global page table for all processes"],
+   ans:1, exp:"Hierarchical paging pages the page table itself. A two-level scheme uses an outer page table and inner page tables, so only the portions of the page table that are needed are allocated."},
+  {q:"An inverted page table tracks:",
+   opts:["All logical pages per process","One entry per physical frame in memory, recording which process/page occupies it","All processes mapped to TLB entries","All disk blocks mapped to frames"],
+   ans:1, exp:"An inverted page table has one entry per physical frame (not per logical page). Each entry contains the process ID and virtual page stored in that frame, reducing memory for page tables globally."},
+  {q:"The Intel IA-32 architecture supports page sizes of:",
+   opts:["512 bytes and 4 KB","4 KB and 4 MB","1 MB and 4 MB","2 MB and 1 GB"],
+   ans:1, exp:"Intel IA-32 (32-bit) supports 4KB and 4MB page sizes. The x86-64 (64-bit) supports 4KB, 2MB, and 1GB pages."},
+  {q:"Page Address Extension (PAE) in Intel 32-bit allows:",
+   opts:["64-bit processes on 32-bit OS","32-bit processors to access more than 4GB of physical memory by using 36-bit physical addresses","4MB pages to be addressed with 16-bit offsets","Two-level page tables to use 3 levels"],
+   ans:1, exp:"PAE extends the physical address space from 32 to 36 bits, allowing 32-bit processors to access up to 64GB of physical memory, while logical addresses remain 32-bit."},
+  {q:"The ARM architecture used in mobile devices uses how many TLB levels?",
+   opts:["One level","Two levels (micro TLBs + main TLB)","Three levels","No TLB"],
+   ans:1, exp:"ARM uses two TLB levels: an outer level with two micro TLBs (one for data, one for instructions) and an inner main TLB. On a miss in both, the CPU does a page table walk."},
+];
+
+Q.l7 = [
+  {q:"Which of the following is NOT typically stored in a file's directory entry?",
+   opts:["File name","File size","Current CPU register values","Time of last modification"],
+   ans:2, exp:"CPU register values are not stored in directory entries. A file's directory entry stores name, identifier, type, location, size, protection, and timestamps."},
+  {q:"What is the purpose of the 'open-file table' in an OS?",
+   opts:["To store the directory structure on disk","To track currently open files, including file pointer, open count, and access rights","To store the file data in memory","To list all files on disk"],
+   ans:1, exp:"The open-file table keeps track of all files currently open by any process. It stores the file pointer, open count, disk location, and access rights for each open file."},
+  {q:"A mandatory file lock means:",
+   opts:["Processes must ask the OS for permission, which grants or denies based on current locks","Processes check lock status themselves and decide what to do","The file is always shared","The lock is only for writing"],
+   ans:0, exp:"A mandatory lock is enforced by the OS: access is automatically denied or granted based on locks held. Advisory locks only inform processes of the lock status; they choose whether to comply."},
+  {q:"In sequential access, what operation resets the file pointer to the beginning?",
+   opts:["read next","write next","reset","seek"],
+   ans:2, exp:"The 'reset' operation in sequential access returns the file pointer to the beginning of the file. Direct access files use 'position to n' for this purpose."},
+  {q:"Direct-access file operations include all EXCEPT:",
+   opts:["read n","write n","position to n","read next (sequential only)"],
+   ans:3, exp:"'Read next' with no position argument is a sequential access concept. Direct access specifically allows reading/writing arbitrary block n and positioning to n."},
+  {q:"What is an indexed file access method?",
+   opts:["Reading a file byte-by-byte from start","Using an index structure (built on top of direct access) to quickly locate records","Hashing the file name to find its location","Sorting files alphabetically in the directory"],
+   ans:1, exp:"Indexed access builds an index for a file (kept in memory for speed). The index maps keys to file locations, enabling fast random lookups — like IBM ISAM."},
+  {q:"A tree-structured directory provides which advantages OVER a two-level directory?",
+   opts:["Simpler file naming only","Efficient searching AND grouping capability via subdirectories","Only the ability to share files","Faster disk access"],
+   ans:1, exp:"Tree-structured directories add efficient searching via hierarchical organization AND grouping capability through subdirectories. Two-level directories provide per-user namespaces but no grouping."},
+  {q:"In an acyclic-graph directory, what problem arises from aliasing (two names for same file)?",
+   opts:["The file is automatically duplicated","Deleting one name can leave a dangling pointer for the other name","The directory becomes too large","Read/write permissions conflict"],
+   ans:1, exp:"With aliasing (links), if one name (entry) is deleted, the other name still exists as a dangling pointer to a file that no longer exists. Solutions include backpointers or entry-hold-count."},
+  {q:"To prevent cycles in a general graph directory, which approach is used?",
+   opts:["Only allow links to files, not subdirectories","Use timestamps on all directory entries","Store all files at the root level","Allow maximum 2 links per file"],
+   ans:0, exp:"Allowing links only to files (not subdirectories) prevents cycles. Alternatively, cycle-detection algorithms can be used when a new link is added, or garbage collection can recover unreachable nodes."},
+  {q:"What must happen before a file system can be accessed?",
+   opts:["The disk must be defragmented","The file system must be mounted at a mount point","All files must be indexed","The superblock must be loaded into TLB"],
+   ans:1, exp:"A file system must be mounted before it can be used. It is attached to the existing directory tree at a mount point, making its contents accessible."},
+  {q:"On Unix/Linux, what do the permission bits '7 6 1' (rwx rw- --x) represent?",
+   opts:["Owner: full access; Group: read+write; Public: execute only","Owner: read only; Group: write+execute; Public: all","Owner: full; Group: execute only; Public: read+write","Owner: write; Group: read; Public: execute"],
+   ans:0, exp:"7 = 111 (rwx) = owner has read, write, execute. 6 = 110 (rw-) = group has read and write. 1 = 001 (--x) = public has execute only."},
+  {q:"What is the purpose of Network File System (NFS) in file sharing?",
+   opts:["To encrypt files during transmission","To allow clients seamless access to remote directories and files across a network","To back up files to the cloud","To compress files for faster disk access"],
+   ans:1, exp:"NFS allows a remote directory to be mounted over a local directory, making remote files transparently accessible — appearing as if they are local files."},
+  {q:"Which consistency semantic means writes are visible immediately to other users sharing the same open file?",
+   opts:["Session semantics","Andrew File System semantics","Unix file system (UFS) semantics","Immutable-shared-files semantics"],
+   ans:2, exp:"Unix semantics: writes to an open file are immediately visible to all other processes with the same file open. Session semantics (AFS) only make writes visible after the file is closed."},
+  {q:"In Unix, files and directories contain which two key identifiers for protection?",
+   opts:["PID and TID","User ID (owner) and Group ID","Process ID and Thread ID","Inode number and block number"],
+   ans:1, exp:"Each file/directory has an owner (User ID) and a group (Group ID). Access permissions (read, write, execute) are defined separately for owner, group, and public."},
+  {q:"What is the difference between 'identifier' and 'name' in file attributes?",
+   opts:["They are the same thing","Identifier is a unique internal tag (number) the OS uses; name is the human-readable form","Identifier is the file path; name is the file type","Identifier is stored on disk; name is in memory"],
+   ans:1, exp:"The file name is the only attribute in human-readable form. The identifier (inode number) is a unique numeric tag used internally by the OS — not meant for human use."},
+  {q:"What is a 'volume' in the context of disk structure?",
+   opts:["The loudness of disk I/O operations","An entity (partition or set of partitions) containing a file system","A type of file access method","A specific directory in the file hierarchy"],
+   ans:1, exp:"A volume is the entity that contains a file system. It can be a single partition or multiple partitions combined (e.g., via RAID or a volume manager)."},
+  {q:"Which special file system in Solaris is memory-based and volatile for fast I/O?",
+   opts:["zfs","ufs","procfs","tmpfs"],
+   ans:3, exp:"tmpfs is a memory-based volatile file system used for fast temporary I/O. Data is lost on reboot. procfs provides access to kernel process structures; zfs/ufs are general-purpose."},
+  {q:"The 'chgrp' command in Unix is used to:",
+   opts:["Change file permissions","Attach (change) a group to a file or directory","List directory contents","Create a new group"],
+   ans:1, exp:"chgrp (change group) attaches or changes the group association of a file or directory. For example: 'chgrp G game' assigns group G to the file 'game'."},
+  {q:"In session semantics (AFS), when are writes to a shared file visible to other users?",
+   opts:["Immediately upon writing","Only after the file is closed (end of session)","After a 30-second delay","When the user logs out"],
+   ans:1, exp:"In AFS session semantics, writes are only visible to new sessions that open the file after it has been closed. Sessions that already had the file open see the old version."},
+  {q:"A file's 'type' attribute is needed because:",
+   opts:["Files have no inherent structure","Some operating systems use the file type to determine how to handle the file (e.g., executable vs. text)","All files are binary","The OS needs to know the file size"],
+   ans:1, exp:"The type attribute (often indicated by extension) tells the OS or application how to handle the file — e.g., .exe is executable, .txt is text, .java is source code."},
+  {q:"Which directory structure allows BOTH sharing of files AND proper searching, but can have dangling pointer issues?",
+   opts:["Single-level directory","Two-level directory","Tree-structured directory","Acyclic-graph directory"],
+   ans:3, exp:"Acyclic-graph directories enable sharing (via links/aliases) while preventing cycles. The dangling pointer problem arises when one name is deleted but other names (aliases) still reference the file."},
+  {q:"What does 'file-open count' track in the open-file table?",
+   opts:["How many bytes have been read","The number of times a file is currently open across all processes","The number of locks on the file","The number of blocks allocated to the file"],
+   ans:1, exp:"The file-open count tracks how many processes currently have the file open. When the count drops to zero (last process closes the file), the entry is removed from the open-file table."},
+  {q:"What happens when a process attempts to access a file location beyond the valid address range in its logical address space?",
+   opts:["The OS creates a new page","A trap (exception) is sent to the kernel","The data is read from disk automatically","The process is rescheduled"],
+   ans:1, exp:"Accessing an address outside the valid logical address space causes a trap (hardware exception) to the OS kernel, which typically terminates the offending process or handles the page fault."},
+  {q:"In the two-level directory, what problem does it solve compared to single-level?",
+   opts:["It allows grouping of files","It solves the naming problem — each user has their own directory namespace, so different users can have files with the same name","It eliminates fragmentation","It provides faster disk access"],
+   ans:1, exp:"The two-level directory gives each user their own directory, solving the naming conflict problem. Different users can have files with identical names without collision. However, it still lacks grouping capability."},
+  {q:"What is the 'file pointer' in the open-file table?",
+   opts:["A pointer to the inode on disk","A per-process pointer to the last read/write location within the file","A pointer to the next free block","A pointer to the file's directory entry"],
+   ans:1, exp:"The file pointer tracks the current position in the file for the next read/write operation. It is per-process, so different processes opening the same file have independent pointers."},
+];
+
+Q.l8 = [
+  {q:"What is a 'raw' partition in the context of disk storage?",
+   opts:["A partition encrypted with a raw cipher","A sequence of disk blocks with no file system (used for raw block I/O)","A partition with only the OS kernel","A virtual partition created by software"],
+   ans:1, exp:"A raw partition has no file system — it is just a flat sequence of blocks. It can be used for raw block I/O, such as by databases that manage their own storage."},
+  {q:"What is the boot block on a disk?",
+   opts:["The first file in the root directory","Code that knows how to load the OS kernel from the file system","The master file table","The disk's partition table"],
+   ans:1, exp:"The boot block contains a boot loader — a small program that can find the OS kernel in the file system, load it into memory, and start its execution."},
+  {q:"What does the Virtual File System (VFS) layer provide?",
+   opts:["A hardware abstraction for disk drives","A uniform API so the same system calls work on different types of file systems","A caching layer for frequently accessed files","A security layer that encrypts file operations"],
+   ans:1, exp:"VFS provides a generic interface (API) so that the same system calls (open, read, write, close) work seamlessly across different file system implementations (ext4, NTFS, NFS, etc.)."},
+  {q:"In Linux's VFS implementation, what are the four main object types?",
+   opts:["file, block, inode, cache","inode, file, superblock, dentry","volume, partition, directory, node","block, sector, cluster, fragment"],
+   ans:1, exp:"Linux VFS defines four object types: inode (individual file info), file (open file info), superblock (file system info), and dentry (directory entry). Each has a function table of operations."},
+  {q:"What is a 'vnode' in VFS?",
+   opts:["A virtual network node","An object that holds either an inode (local file) or network file details, used by VFS to dispatch operations","A special type of symlink","A cached block of file data"],
+   ans:1, exp:"Vnodes are VFS's generic file representation. They hold either a local inode or remote file details (for NFS), allowing VFS to dispatch operations to the correct file system implementation."},
+  {q:"NFS (Network File System) was originally designed to run on which protocol?",
+   opts:["TCP/IP over Ethernet","UDP/IP over Ethernet (unreliable datagram protocol)","HTTPS","IPX/SPX"],
+   ans:1, exp:"The original NFS implementation used UDP/IP — an unreliable datagram protocol over Ethernet. This made the implementation stateless and simpler, with clients handling retries."},
+  {q:"NFS servers are described as 'stateless'. What does this mean?",
+   opts:["The server never stores file data","Each NFS request contains all necessary information; the server doesn't maintain state between requests","The server uses a RAM disk","The server automatically balances load"],
+   ans:1, exp:"NFS v3 is stateless: each request carries all the information needed to service it. This makes crash recovery easy — after a server restart, clients simply resend requests."},
+  {q:"What is included in an NFS file handle returned after a successful mount?",
+   opts:["The client's IP address and port","A file-system identifier and an inode number identifying the mounted directory","The full directory path as a string","A cryptographic signature of the directory"],
+   ans:1, exp:"An NFS file handle contains a file-system identifier (to identify which exported FS) and an inode number (to identify the specific directory within that FS). It is the key for all further accesses."},
+  {q:"What is the 'export list' in NFS?",
+   opts:["A list of files available for download","A server-side specification of which local file systems it will allow to be mounted, and by which client machines","A client-side list of available NFS servers","A log of all NFS operations"],
+   ans:1, exp:"The export list on an NFS server specifies which local file systems are exported (available for remote mounting) and which client machines are permitted to mount them."},
+  {q:"In NFS path-name translation, how is a path like '/usr/local/bin' resolved?",
+   opts:["The entire path is sent as one lookup request","Each component name is looked up separately with an NFS lookup call on the previous directory's vnode","The client caches the entire path locally","The server resolves the entire path and sends back the final file handle"],
+   ans:1, exp:"NFS breaks the path into components and performs a separate NFS lookup call for each pair (component name + parent directory vnode). A client-side directory name lookup cache speeds this up."},
+  {q:"Why must NFS clients commit modified data to the server's disk BEFORE returning results?",
+   opts:["To reduce network traffic","To maintain consistency — if the server crashes before writing, the client would believe the write succeeded when it didn't","To comply with NFS security requirements","Because NFS is synchronous by design"],
+   ans:1, exp:"Committing to disk before acknowledging ensures durability. If the server crashes after sending the ACK but before writing to disk, the client would have a false sense of success — data would be lost."},
+  {q:"NFS does NOT provide which of the following?",
+   opts:["Remote file operations (read, write, etc.)","Directory manipulation","Concurrency-control mechanisms","File attribute access"],
+   ans:2, exp:"NFS does not provide concurrency-control mechanisms. There are no file-locking primitives in the core NFS protocol. Applications or OS layers must handle concurrent access separately."},
+  {q:"What is the purpose of the 'directory name lookup cache' on an NFS client?",
+   opts:["To cache file data for faster access","To cache vnodes for remote directory names, speeding up path-name translation","To store authentication tokens","To keep a local copy of the server's export list"],
+   ans:1, exp:"The directory name lookup cache stores previously resolved vnodes for remote directory names. This avoids repeated NFS lookup RPCs for frequently accessed directories."},
+  {q:"At file system consistency check time (mount), what happens if metadata is found to be incorrect?",
+   opts:["The partition is deleted","The OS attempts to fix it, then retries adding it to the mount table","The file system is mounted read-only permanently","The system reboots automatically"],
+   ans:1, exp:"When a file system is mounted, the OS checks that all metadata is correct (e.g., using fsck). If errors are found, it tries to repair them. If successful, the FS is added to the mount table and access is allowed."},
+  {q:"The NFS mount operation is performed by which component on the server side?",
+   opts:["The VFS layer","A mount server (daemon) running on the server machine","The NFS protocol itself","The kernel's inode table"],
+   ans:1, exp:"The mount request is forwarded via RPC to the mount server (a daemon) running on the server machine. It checks the export list and, if allowed, returns a file handle."},
+  {q:"What are the three major architectural layers of NFS?",
+   opts:["Physical, Data-link, Network","UNIX file-system interface, VFS layer, NFS service layer","Application, Transport, Session","Client, Server, Storage"],
+   ans:1, exp:"NFS architecture has three layers: (1) UNIX file-system interface (open/read/write/close calls), (2) VFS layer (distinguishes local from remote, dispatches operations), (3) NFS service layer (implements NFS protocol)."},
+  {q:"What kind of file-system type can be found in the root partition?",
+   opts:["Only raw partitions","The operating system itself — it must be bootable","Only user data","Only swap space"],
+   ans:1, exp:"The root partition contains the OS. It is the partition mounted at boot time and must be bootable. Other partitions hold other OSes, file systems, or are raw."},
+  {q:"Which remote file sharing model does Microsoft CIFS use for authentication?",
+   opts:["Simple password authentication","Kerberos network authentication protocol via Active Directory","Public key infrastructure","NFS authentication"],
+   ans:1, exp:"Microsoft CIFS uses Active Directory, which employs a version of the Kerberos network authentication protocol to provide a full set of naming and authentication services."},
+  {q:"Which NFS version introduced stateful operation?",
+   opts:["NFS v1","NFS v2","NFS v3","NFS v4"],
+   ans:3, exp:"NFS v4 introduced stateful operation — a significant departure from the stateless design of NFS v3. Stateful NFS can provide better performance and supports file locking natively."},
+  {q:"What does 'cascading mounts' mean in NFS?",
+   opts:["Mounting multiple disks simultaneously","Mounting a file system that was itself obtained via a prior NFS mount (mounting on top of an already-mounted remote filesystem)","Mounting the same file system multiple times","Unmounting and remounting a partition"],
+   ans:1, exp:"Cascading mounts occur when a file system that was itself NFS-mounted can then be mounted further by another client, creating a chain of mounts across multiple systems."},
+];
+
+Q.l9 = [
+  {q:"How does the textbook distinguish 'security' from 'protection'?",
+   opts:["They are the same concept","Security measures confidence that system integrity is preserved; protection is the set of mechanisms that control access to resources","Security is internal; protection is external","Protection handles encryption; security handles access control"],
+   ans:1, exp:"Security is a measure of confidence that integrity will be preserved (considers external threats, people, environment). Protection is the internal mechanism set that controls access to resources by processes and users."},
+  {q:"Which security violation category involves preventing legitimate users from accessing the system?",
+   opts:["Breach of confidentiality","Breach of integrity","Denial of Service (DoS)","Theft of service"],
+   ans:2, exp:"Denial of Service (DoS) prevents legitimate use of the system by overwhelming it with requests or otherwise making it unavailable. It is a breach of availability."},
+  {q:"A 'masquerade' attack involves:",
+   opts:["Intercepting data between sender and receiver","Pretending to be an authorized user to escalate privileges","Injecting code into a buffer overflow","Encrypting files and demanding ransom"],
+   ans:1, exp:"A masquerade (or masquerading) attack involves an intruder pretending to be an authorized user, typically to gain higher privileges than they are legitimately entitled to."},
+  {q:"A 'man-in-the-middle' attack means the intruder:",
+   opts:["Sits in the data flow, masquerading as sender to the receiver and as receiver to the sender","Breaks into the server physically","Uses a virus to corrupt data","Floods the network with packets"],
+   ans:0, exp:"In a man-in-the-middle attack, the intruder intercepts communication between two parties, pretending to be each party to the other. This can allow eavesdropping and message modification."},
+  {q:"Security must be effective at which levels?",
+   opts:["Only at the OS level","Physical, Application, Operating System, and Network levels","Only at the application and network levels","Only at the hardware level"],
+   ans:1, exp:"Security must be addressed at ALL four levels: Physical (data centers), Application (malicious/benign apps), Operating System (protection mechanisms), and Network (intercepted communications, DoS). It is as strong as its weakest link."},
+  {q:"What is a Trojan Horse in the context of program threats?",
+   opts:["A hardware component that intercepts memory","A code segment that misuses its environment, exploiting trust mechanisms to perform unauthorized actions","A type of buffer overflow exploit","A denial-of-service tool"],
+   ans:1, exp:"A Trojan Horse is a program that appears legitimate but contains code that misuses its environment. It exploits the trust users place in programs, performing actions the user didn't intend or know about."},
+  {q:"Buffer overflow attacks typically aim to:",
+   opts:["Increase available memory for the attacker","Place executable code in a buffer and cause it to be executed, often gaining elevated privileges","Encrypt the victim's files","Steal network credentials"],
+   ans:1, exp:"Buffer overflow attacks write more data to a buffer than it can hold, overwriting adjacent memory (including return addresses). The attacker places shellcode in the buffer and redirects execution to it."},
+  {q:"Which type of malware locks victim's data via encryption and demands payment?",
+   opts:["Spyware","Rootkit","Ransomware","Adware"],
+   ans:2, exp:"Ransomware encrypts the victim's files and demands payment (ransom) for the decryption key. The attacker's goal is financial gain through extortion."},
+  {q:"The Principle of Least Privilege states:",
+   opts:["Processes should run with the maximum possible permissions","Programs, users, and systems should have only the minimum privileges necessary to perform their function","All users should have administrator access by default","Security policies should be as minimal as possible"],
+   ans:1, exp:"The Principle of Least Privilege: every program and user should operate with the minimum set of privileges needed. This limits the damage that can result from an accident, error, or attack."},
+  {q:"Symmetric encryption uses:",
+   opts:["Different keys for encryption and decryption","The same key for both encryption and decryption","A public/private key pair","No key at all"],
+   ans:1, exp:"Symmetric encryption uses the same secret key for both encryption and decryption. Both parties must share the key securely. AES and DES are examples of symmetric encryption algorithms."},
+  {q:"Which symmetric encryption algorithm replaced DES and uses 128/192/256-bit keys?",
+   opts:["Triple-DES","RC4","AES (Advanced Encryption Standard)","RSA"],
+   ans:2, exp:"AES (Advanced Encryption Standard) was adopted by NIST in 2001 to replace DES. It uses key sizes of 128, 192, or 256 bits and operates on 128-bit blocks."},
+  {q:"In asymmetric (public-key) encryption:",
+   opts:["Both parties use the same key","Each user has a public key for encryption and a private key for decryption","The key is derived from the message itself","There are no keys"],
+   ans:1, exp:"Asymmetric encryption: the public key is widely distributed and used to encrypt messages. Only the corresponding private key (kept secret by the owner) can decrypt them."},
+  {q:"RSA encryption security is based on:",
+   opts:["The difficulty of finding the private key from TLS handshake","The computational difficulty of factoring large numbers (the product of two large primes)","The randomness of AES key generation","The length of the hash digest"],
+   ans:1, exp:"RSA's security relies on the fact that while it is easy to multiply two large primes to get N, it is computationally infeasible to factor N back into its prime components — the basis of the private key."},
+  {q:"A digital signature provides:",
+   opts:["Encryption of the message for confidentiality","Authentication and non-repudiation — proof of who signed and that the message was not modified","Symmetric key exchange","Physical access control"],
+   ans:1, exp:"A digital signature authenticates the sender (only they have the private key) and verifies message integrity (any modification invalidates the signature). It also provides non-repudiation — the signer cannot deny signing."},
+  {q:"A hash function used for authentication must be:",
+   opts:["Reversible, so the message can be recovered","Collision-resistant: computationally infeasible to find two different messages with the same hash","Faster than encryption","Variable-length output"],
+   ans:1, exp:"A cryptographic hash must be collision-resistant: it must be computationally infeasible to find m' ≠ m such that H(m) = H(m'). This ensures that if H(m) = H(m'), then m has not been modified."},
+  {q:"A Message Authentication Code (MAC) uses:",
+   opts:["Asymmetric encryption only","Symmetric encryption to produce a cryptographic checksum from message + secret key","A public key to sign the hash","No keys"],
+   ans:1, exp:"A MAC uses symmetric encryption applied to a message combined with a shared secret key to produce a checksum. Anyone with the key can verify the MAC, proving the message's authenticity and integrity."},
+  {q:"What is a Certificate Authority (CA)?",
+   opts:["A government agency that monitors internet traffic","A trusted party that digitally signs public keys to prove ownership, with its own keys pre-installed in browsers","A hardware device that generates encryption keys","An OS component that manages user certificates"],
+   ans:1, exp:"A CA is a trusted third party that verifies identity and digitally signs public keys. When you receive a public key certificate signed by a CA, you can trust it belongs to the stated owner."},
+  {q:"SSL/TLS provides security at which OSI layer?",
+   opts:["Network layer","Transport layer","Application layer","Data-link layer"],
+   ans:1, exp:"SSL (Secure Socket Layer) / TLS (Transport Layer Security) operates at the Transport layer of the OSI model. It establishes encrypted connections between web servers and browsers."},
+  {q:"Signature-based intrusion detection works by:",
+   opts:["Detecting deviations from normal behavior","Spotting known bad patterns (known attack signatures)","Monitoring all system calls","Analyzing network topology"],
+   ans:1, exp:"Signature-based intrusion detection maintains a database of known attack patterns and scans for matches. It is very accurate for known attacks but cannot detect zero-day (new) attacks."},
+  {q:"Anomaly detection in intrusion detection systems:",
+   opts:["Only detects known attacks","Detects deviations from established normal behavior — can catch zero-day attacks but has false positives","Encrypts all network traffic","Monitors only file system changes"],
+   ans:1, exp:"Anomaly detection establishes a baseline of normal behavior and alerts when deviations occur. It can detect novel (zero-day) attacks but suffers from false positives (legitimate unusual activity flagged as intrusion)."},
+  {q:"What is 'tunneling' in the context of firewalls?",
+   opts:["A VPN protocol","Wrapping a disallowed protocol inside an allowed one to bypass firewall rules (e.g., telnet inside HTTP)","A firewall rule that allows all internal traffic","Creating an encrypted disk partition"],
+   ans:1, exp:"Tunneling encapsulates a disallowed protocol within a permitted one to bypass firewall rules. For example, encapsulating Telnet traffic within HTTP packets can get it through a firewall that only allows HTTP."},
+  {q:"What does the U.S. DoD 'C2' security classification provide?",
+   opts:["Minimal security","Formal design verification","User-level access control (discretionary access control)","Only network security"],
+   ans:2, exp:"C2 (part of Division C) provides discretionary protection through auditing and user-level access control. C1 provides cooperating users with the same protection level; C2 adds per-user access control."},
+  {q:"A 'worm' differs from a 'virus' in that:",
+   opts:["Viruses need human interaction to spread; worms are self-replicating programs that spread autonomously","Worms need human interaction; viruses spread automatically","Viruses are larger programs","Worms only affect network protocols"],
+   ans:0, exp:"A virus requires human action to spread (e.g., opening an infected email attachment). A worm is a standalone program that self-replicates and spreads autonomously across networks without user intervention."},
+  {q:"Password salting is used to:",
+   opts:["Make passwords longer","Prevent two identical passwords from producing the same encrypted hash value, defeating precomputed rainbow table attacks","Add special characters to passwords","Encrypt the password database"],
+   ans:1, exp:"Salting adds a unique random value (salt) to each password before hashing. This ensures that identical passwords produce different hash values, defeating precomputed rainbow table attacks."},
+  {q:"Multi-factor authentication requires:",
+   opts:["A very long password","Two or more different types of authentication factors (e.g., password + hardware token + biometric)","Changing password every 30 days","Using AES-256 for password storage"],
+   ans:1, exp:"Multi-factor authentication uses three or more independent factors (something you know + something you have + something you are). Two-factor uses exactly two. This greatly reduces the risk of authentication bypass."},
+];
+
+Q.l10 = [
+  {q:"What defines a distributed system?",
+   opts:["Multiple processes on one computer sharing memory","A collection of processors that do NOT share memory or a clock, communicating over a network","A system with multiple CPUs on one motherboard","A cluster where all nodes share the same disk"],
+   ans:1, exp:"A distributed system consists of multiple processors each with their own local memory and clock, communicating via a network. They do not share memory or a global clock."},
+  {q:"What are the three main reasons for building distributed systems?",
+   opts:["Speed, cost, and portability","Resource sharing, computation speedup, and reliability","Security, availability, and transparency","Scalability, partitioning, and compression"],
+   ans:1, exp:"The three primary motivations for distributed systems are: Resource sharing (share files, printers, GPUs), Computation speedup (parallel processing, load balancing), and Reliability (fault tolerance, site failover)."},
+  {q:"A LAN (Local-Area Network) is defined by:",
+   opts:["Connecting networks across continents","Covering a small geographical area with high-speed connections (Ethernet/WiFi)","Using only satellite links","Requiring at least 1,000 nodes"],
+   ans:1, exp:"A LAN covers a small geographical area (building, campus). It uses technologies like Ethernet (IEEE 802.3, up to 10Gbps+) and WiFi (IEEE 802.11, up to 400Mbps+) for high-speed local connectivity."},
+  {q:"What is the primary difference between UDP and TCP?",
+   opts:["UDP is faster because it is connection-oriented; TCP is slower but connectionless","UDP is unreliable and connectionless; TCP is reliable, connection-oriented, and provides ordered delivery","UDP supports port numbers; TCP does not","TCP is used only for file transfer; UDP for web browsing"],
+   ans:1, exp:"UDP is bare-bones: no guarantees, no connection setup — fast but unreliable. TCP provides reliability (ACKs, retransmission), connection orientation (three-way handshake), and in-order delivery via sequence numbers."},
+  {q:"What is the purpose of the Address Resolution Protocol (ARP)?",
+   opts:["To translate domain names to IP addresses","To map IP addresses to MAC (Ethernet hardware) addresses within a local network","To assign IP addresses dynamically","To route packets between networks"],
+   ans:1, exp:"ARP resolves IP addresses to MAC addresses within a LAN. When a device needs to send data to an IP address on the same network, it broadcasts an ARP request to find the corresponding MAC address."},
+  {q:"What does DNS translate?",
+   opts:["IP addresses to MAC addresses","Host names to IP addresses","Port numbers to process IDs","MAC addresses to IP addresses"],
+   ans:1, exp:"DNS (Domain Name System) translates human-readable host names (e.g., www.example.com) to numerical IP addresses. It is the naming system for distributed systems and the Internet."},
+  {q:"In the OSI model, which layer is responsible for routing packets and handling IP addresses?",
+   opts:["Layer 1 (Physical)","Layer 2 (Data-link)","Layer 3 (Network)","Layer 4 (Transport)"],
+   ans:2, exp:"Layer 3 (Network layer) handles routing and IP addressing. It determines how to forward packets from source to destination across multiple networks using routers."},
+  {q:"Which OSI layer is responsible for end-to-end message delivery and port numbers?",
+   opts:["Layer 3 (Network)","Layer 4 (Transport)","Layer 5 (Session)","Layer 7 (Application)"],
+   ans:1, exp:"Layer 4 (Transport layer) is responsible for end-to-end communication. TCP and UDP operate at this layer, using port numbers to direct data to the correct application process."},
+  {q:"The TCP three-way handshake is used to:",
+   opts:["Transfer a file","Establish a reliable connection between two hosts before data transfer","Close a TCP connection","Detect packet loss"],
+   ans:1, exp:"The TCP three-way handshake (SYN, SYN-ACK, ACK) establishes a connection and synchronizes sequence numbers between client and server before any data is transferred."},
+  {q:"What is TCP flow control?",
+   opts:["Controlling the rate of packet injection into the network to avoid congestion","Preventing the sender from overrunning the receiver's capacity by using a receive window","Ensuring packets arrive in order","Retransmitting lost packets"],
+   ans:1, exp:"Flow control prevents a fast sender from overwhelming a slow receiver. The receiver advertises its available buffer space (receive window); the sender limits outstanding data to this window size."},
+  {q:"What is TCP congestion control?",
+   opts:["Controlling access to shared files","Approximating network congestion and adjusting the sending rate to avoid overwhelming the network","Ensuring the receiver can handle data","Encrypting TCP packets"],
+   ans:1, exp:"TCP congestion control estimates network congestion (e.g., via packet loss or delay) and dynamically adjusts the sending rate to prevent overloading the network infrastructure."},
+  {q:"In a Network Operating System, users are:",
+   opts:["Unaware that multiple machines exist","Aware of multiple machines and must explicitly log in or transfer files using commands like ssh or ftp","Automatically given access to all remote resources","Only allowed to use local resources"],
+   ans:1, exp:"In a Network OS, users explicitly manage remote access — they know about multiple machines and use ssh to log in remotely or FTP to transfer files. They must change their working paradigm."},
+  {q:"In a Distributed Operating System, remote resource access is:",
+   opts:["Always manual via explicit commands","Transparent — similar to accessing local resources (users are unaware of the physical location)","Restricted to read-only","Requires administrator privileges"],
+   ans:1, exp:"A Distributed OS hides the multiplicity of machines. Users access remote resources just like local ones — the location is transparent. Data migration, computation migration, and process migration are handled automatically."},
+  {q:"What is process migration in a distributed OS?",
+   opts:["Moving files between servers","Executing a process or parts of it at different sites in the network","Replacing one OS with another","Moving network packets between routers"],
+   ans:1, exp:"Process migration executes a process (or parts of it) on a different site. Benefits include load balancing, computation speedup, hardware/software preference matching, and data locality."},
+  {q:"A heartbeat protocol in distributed systems is used to:",
+   opts:["Synchronize clocks","Detect site or link failures by exchanging periodic 'I-am-up' messages","Balance computational load","Compress network traffic"],
+   ans:1, exp:"Heartbeat protocol: sites exchange 'I-am-up' messages at fixed intervals. If a site doesn't receive a message within the interval, it assumes a failure may have occurred and initiates further checks."},
+  {q:"What is the key challenge in detecting failures in distributed systems?",
+   opts:["Failures are always immediate and obvious","It is impossible to distinguish between a crashed site, a failed link, or lost messages without additional probing","All failures cause the entire network to stop","Only network failures can be detected"],
+   ans:1, exp:"In distributed systems, when site A stops receiving messages from site B, it cannot determine WHY — is B down, the direct link failed, or were messages lost? Multiple failure scenarios are indistinguishable from the outside."},
+  {q:"What is location transparency in a Distributed File System (DFS)?",
+   opts:["Users can see where each file is physically stored","File names do not reveal their physical storage location","Files are stored in multiple locations","The network path to a file is visible in its name"],
+   ans:1, exp:"Location transparency means a file's name reveals nothing about where it is physically stored. Users access files by name without knowing (or caring) which server or disk holds the data."},
+  {q:"What distinguishes the cluster-based DFS model from the client-server model?",
+   opts:["The cluster model uses only one server","The cluster model distributes files across multiple data servers for fault tolerance and scalability (e.g., GFS, HDFS)","The client-server model is always faster","The cluster model doesn't support file replication"],
+   ans:1, exp:"Cluster-based DFS (e.g., Google File System, Hadoop HDFS) distributes file chunks across multiple data servers, with a separate metadata server. This provides fault tolerance, scalability, and high throughput."},
+  {q:"In GFS (Google File System), files are divided into:",
+   opts:["Sectors of 512 bytes","Chunks (portions), replicated n times across multiple data servers","Segments based on file type","Encrypted blocks of 4KB"],
+   ans:1, exp:"GFS divides files into chunks (typically 64MB), each replicated across multiple data servers (typically 3 replicas). A master metadata server tracks chunk locations and directory structure."},
+  {q:"The MapReduce framework can sit on top of GFS to:",
+   opts:["Manage user authentication","Carry out large-scale parallel computations while utilizing GFS for storage","Provide file-system mounting","Encrypt data stored in GFS"],
+   ans:1, exp:"MapReduce is a programming model for processing large data sets. It is modular and can sit on top of GFS to perform massively parallel computations using the data stored in GFS."},
+  {q:"Cache consistency in a DFS refers to:",
+   opts:["Making sure all cache entries expire after 60 seconds","Ensuring that cached copies of data at clients remain consistent with the master copy at the server","Compressing cached data to save space","Encrypting cached data for security"],
+   ans:1, exp:"Cache consistency ensures that when multiple clients cache copies of the same file, all copies reflect the current state of the master copy on the server. This is one of the key challenges in DFS design."},
+  {q:"The 'write-through' cache update policy means:",
+   opts:["Writes are stored in cache and written to the server later","Data is written to disk on the server immediately when placed in any cache — reliable but slow","Writes are batched and sent every 30 seconds","Only dirty blocks are written back on file close"],
+   ans:1, exp:"Write-through: every write to the cache is immediately propagated to the server's disk. This is reliable (no data loss on crash) but has poor performance because every write goes to disk immediately."},
+  {q:"The 'write-on-close' (delayed-write variation) policy:",
+   opts:["Writes data every time the file is read","Writes cached data back to the server when the file is closed — best for files opened for long periods and frequently modified","Writes data every 60 seconds","Writes only metadata changes"],
+   ans:1, exp:"Write-on-close flushes cached data to the server when the file is closed. It is efficient for files that are open for long periods and modified many times — only the final state is written back."},
+  {q:"In HDFS, what write operation constraint simplifies consistency?",
+   opts:["Random writes only, no appends","Append-only writes (no random writes) with a single file writer — simplifying write consistency","All writes go through the metadata server","Writes must be acknowledged by all replicas simultaneously"],
+   ans:1, exp:"HDFS allows only append operations (not random writes) and a single writer per file. This dramatically simplifies consistency guarantees compared to GFS, which allows concurrent random writes."},
+  {q:"Which standard does Ethernet follow?",
+   opts:["IEEE 802.11","IEEE 802.3","IEEE 802.1","ITU-T G.703"],
+   ans:1, exp:"Ethernet follows the IEEE 802.3 standard. Speeds typically range from 10 Mbps to over 10 Gbps. WiFi follows IEEE 802.11. Both standards are constantly evolving."},
+];
+
+// ─── BUILD 50-question FULL EXAM (10 from each lecture) ──────────────────────
+function buildAllQuestions() {
+  const pick = (arr, n) => {
+    const shuffled = [...arr].sort(() => Math.random() - 0.5);
+    return shuffled.slice(0, n);
+  };
+  return [
+    ...pick(Q.l6, 10),
+    ...pick(Q.l7, 10),
+    ...pick(Q.l8, 10),
+    ...pick(Q.l9, 10),
+    ...pick(Q.l10, 10),
+  ].sort(() => Math.random() - 0.5);
+}
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+const state = {};
+['l6','l7','l8','l9','l10','all'].forEach(id => {
+  state[id] = { answered: new Set(), correct: 0, total: 0, revealed: false };
+});
+
+// ─── RENDER ───────────────────────────────────────────────────────────────────
+function renderQuiz(sectionId, questions) {
+  const container = document.getElementById(`quiz-${sectionId}`);
+  const controls  = document.getElementById(`controls-${sectionId}`);
+  const scoreBox  = document.getElementById(`score-${sectionId}`);
+  const s = state[sectionId];
+  s.total = questions.length;
+
+  // Controls
+  controls.innerHTML = `
+    <button class="btn btn-primary" onclick="checkAll('${sectionId}')">Check All Answers</button>
+    <button class="btn btn-secondary" onclick="resetQuiz('${sectionId}')">Reset</button>
+    <button class="btn btn-secondary" onclick="revealAll('${sectionId}')">Reveal All</button>
+  `;
+
+  // Score
+  scoreBox.innerHTML = `
+    <div class="score-box" id="scorebox-${sectionId}">
+      <span class="score-val" id="scorenum-${sectionId}">0</span>
+      <div>
+        <div style="font-size:0.9rem;color:var(--text);margin-bottom:4px">Score: <b id="scoretxt-${sectionId}">0 / ${questions.length}</b></div>
+        <div class="progress-bar"><div class="progress-fill" id="scorebar-${sectionId}" style="width:0%"></div></div>
+      </div>
+    </div>
+  `;
+
+  // Questions
+  container.innerHTML = questions.map((q, i) => {
+    const letters = ['A','B','C','D'];
+    const optsHtml = q.opts.map((o, j) => `
+      <div class="opt" id="opt-${sectionId}-${i}-${j}" onclick="selectOpt('${sectionId}',${i},${j})">
+        <span class="opt-letter">${letters[j]}</span>
+        <span>${o}</span>
+      </div>`).join('');
+    return `
+      <div class="q-card" id="qcard-${sectionId}-${i}" style="animation-delay:${i*0.03}s">
+        <div class="q-number">Q${i+1} · ${sectionId === 'all' ? 'All Lectures' : 'Lecture ' + sectionId.slice(1).replace('l','')}</div>
+        <div class="q-text">${q.q}</div>
+        <div class="options" id="opts-${sectionId}-${i}">${optsHtml}</div>
+        <div class="explanation" id="exp-${sectionId}-${i}"><b>Explanation:</b> ${q.exp}</div>
+      </div>`;
+  }).join('');
+}
+
+// Store questions per section
+const sectionQuestions = {};
+
+function initSection(sectionId, questions) {
+  sectionQuestions[sectionId] = questions;
+  renderQuiz(sectionId, questions);
+}
+
+// ─── INTERACTION ──────────────────────────────────────────────────────────────
+function selectOpt(sid, qi, oi) {
+  const s = state[sid];
+  if (s.revealed) return;
+  
+  // Clear previous selection for this question
+  const q = sectionQuestions[sid][qi];
+  q.opts.forEach((_, j) => {
+    const el = document.getElementById(`opt-${sid}-${qi}-${j}`);
+    el.classList.remove('selected');
+  });
+  
+  // Set new selection
+  const el = document.getElementById(`opt-${sid}-${qi}-${oi}`);
+  el.classList.add('selected');
+  el.dataset.selected = 'true';
+  
+  // Store selection
+  q._selected = oi;
+}
+
+function checkAll(sid) {
+  const questions = sectionQuestions[sid];
+  let correct = 0;
+  let answered = 0;
+  
+  questions.forEach((q, i) => {
+    if (q._selected !== undefined) {
+      answered++;
+      const isCorrect = q._selected === q.ans;
+      if (isCorrect) correct++;
+      
+      q.opts.forEach((_, j) => {
+        const el = document.getElementById(`opt-${sid}-${i}-${j}`);
+        el.classList.remove('selected');
+        el.classList.add('locked');
+        if (j === q.ans) el.classList.add('correct');
+        else if (j === q._selected && !isCorrect) el.classList.add('wrong');
+      });
+      
+      // Show explanation
+      document.getElementById(`exp-${sid}-${i}`).classList.add('show');
+    }
+  });
+  
+  updateScore(sid, correct, questions.length);
+}
+
+function revealAll(sid) {
+  const questions = sectionQuestions[sid];
+  state[sid].revealed = true;
+  let correct = 0;
+  
+  questions.forEach((q, i) => {
+    const isCorrect = q._selected === q.ans;
+    if (q._selected !== undefined && isCorrect) correct++;
+    
+    q.opts.forEach((_, j) => {
+      const el = document.getElementById(`opt-${sid}-${i}-${j}`);
+      el.classList.remove('selected');
+      el.classList.add('locked');
+      if (j === q.ans) el.classList.add('correct');
+      else if (j === q._selected && j !== q.ans) el.classList.add('wrong');
+    });
+    
+    document.getElementById(`exp-${sid}-${i}`).classList.add('show');
+  });
+  
+  updateScore(sid, correct, questions.length);
+}
+
+function updateScore(sid, correct, total) {
+  const pct = total > 0 ? Math.round(correct / total * 100) : 0;
+  document.getElementById(`scorenum-${sid}`).textContent = pct + '%';
+  document.getElementById(`scoretxt-${sid}`).textContent = `${correct} / ${total} correct`;
+  document.getElementById(`scorebar-${sid}`).style.width = pct + '%';
+  
+  const num = document.getElementById(`scorenum-${sid}`);
+  num.className = 'score-val ' + (pct >= 80 ? 'good' : pct >= 60 ? 'neutral' : 'bad');
+}
+
+function resetQuiz(sid) {
+  const questions = sectionQuestions[sid];
+  state[sid].revealed = false;
+  questions.forEach(q => { delete q._selected; });
+  renderQuiz(sid, questions);
+  // Re-bind
+  sectionQuestions[sid] = questions;
+}
+
+// ─── TABS ─────────────────────────────────────────────────────────────────────
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(`section-${id}`).classList.add('active');
+  document.getElementById(`tab-${id}`).classList.add('active');
+  window.scrollTo({ top: document.getElementById('nav').offsetTop - 10, behavior: 'smooth' });
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+initSection('l6', Q.l6);
+initSection('l7', Q.l7);
+initSection('l8', Q.l8);
+initSection('l9', Q.l9);
+initSection('l10', Q.l10);
+initSection('all', buildAllQuestions());
+</script>
+</body>
+</html>
